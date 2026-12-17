@@ -38,9 +38,10 @@ Lead with **hands-off posting**. Stitchify Pro queues content and posts it direc
 - **Site stack:** plain static HTML/CSS/JS, no build step, deployed to Netlify from GitHub. Hash-tab views in `index.html` (`#home`, `#docs`, `#patch`, `#about`). Release/version config lives at the top of `js/main.js`.
 - **Editions:**
   - Basic: 2 accounts. Auto-posting, CAPTCHA monitor, rewards dashboard, account management.
-  - Standard: 4 accounts. Adds video stitcher, AI voiceover, prompt library.
-  - Premium: 6 accounts. Adds Product Import from TikTok Shop and Affiliates / Batch Stitch.
-- **Add-ons:** AI Automation, One-click, Scene Maker, Downloader, extra accounts and PCs.
+  - Standard: 2 accounts. Adds video stitcher, AI voiceover, prompt library.
+  - Premium: 2 accounts. Adds Product Import from TikTok Shop, Affiliates / Batch Stitch, AI Automation and One-click.
+- **Add-ons:** Scene Maker, Pin Maker, Agent tools (MCP), Agent Clipper, Shopee Clerk, Downloader, extra accounts and PCs.
+- **Start-up pricing (2026-12-17):** prices are low on purpose and will go up with demand and new features; About & Risks says so ("Prices will go up").
 - **Licensing:** a **monthly or yearly subscription** (yearly = 2 months free), activated online and locked to one PC. The "one-time license" wording on About & Risks is outdated and needs correcting.
 - **Pricing:** the home page shows plans without prices and links to `internal/pricing.html`, which shows the real prices (PHP) and builds a quote (noindex; the price data is encrypted in the page and unlocked by the page itself). Prices are edited in the private `stitchify-pricing-private` folder and re-encrypted, never written readable into this repo. Don't put prices in the home page or in ads; link to the pricing page or Discord.
 - **Installer:** unsigned, so Windows SmartScreen warns on first install.
