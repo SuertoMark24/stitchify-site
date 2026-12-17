@@ -250,6 +250,8 @@
     const money = (n) => { const r = Math.round(n * 100) / 100; return DATA.currency + r.toLocaleString('en-PH', { minimumFractionDigits: r % 1 ? 2 : 0, maximumFractionDigits: 2 }); };
     // Launch offer: a % off the PLAN for the first N months, monthly billing only (yearly already has 2 months free).
     const promo = () => (DATA.promo && S.billing === 'monthly' && plan().monthly > 0) ? DATA.promo : null;
+    // Offer price in whole pesos, rounded down (owner: ₱199 / ₱349 / ₱499, not ₱199.50).
+    const promoPrice = (p) => Math.floor(p.monthly * (100 - DATA.promo.percent) / 100);
     const per = { monthly: '/mo', yearly: '/yr' };
     const mult = () => (S.billing === 'yearly' ? 10 : 1);   // yearly = 10x monthly (2 months free)
     const plan = () => DATA.plans.find((p) => p.id === S.plan);
@@ -292,7 +294,7 @@
       const installation = DATA.installation || 0;   // one-time, paid with the first month / year
       const total = monthly * mult();
       const pr = promo();
-      const promoSave = pr ? p.monthly * pr.percent / 100 : 0;
+      const promoSave = pr ? p.monthly - promoPrice(p) : 0;
       const intro = monthly - promoSave;   // per month during the offer
       return { lines, bundle, monthly, total, installation, promo: pr, promoSave, intro, first: (pr ? intro : total) + installation };
     }
@@ -385,7 +387,7 @@
       DATA.plans.forEach((p) => {
         const off = DATA.promo && S.billing === 'monthly' && p.monthly > 0;
         document.querySelector(`[data-plan-price="${p.id}"]`).innerHTML = off
-          ? `${money(p.monthly * (100 - DATA.promo.percent) / 100)}<small>/mo</small><s class="was">${money(p.monthly)}</s><span class="promo-tag">${DATA.promo.percent}% off the first ${DATA.promo.months} months, then ${money(p.monthly)}/mo</span>`
+          ? `${money(promoPrice(p))}<small>/mo</small><s class="was">${money(p.monthly)}</s><span class="promo-tag">${DATA.promo.percent}% off the first ${DATA.promo.months} months, then ${money(p.monthly)}/mo</span>`
           : `${money(p[S.billing])}<small>${per[S.billing]}</small>`;
         const card = document.querySelector(`[data-plan-card="${p.id}"]`);
         card.classList.toggle('selected', p.id === S.plan);
