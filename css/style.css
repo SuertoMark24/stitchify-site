@@ -739,6 +739,11 @@ footer .disclaimer { max-width: 720px; line-height: 1.65; }
 /* ---- Pricing (2026-12 redesign) ---- */
 .pricing-sec { position: relative; }
 .pricing-sec .section-head strong { color: var(--text); font-weight: 600; }
+.pricing-sec .launch-offer {
+  display: inline-block; margin: 0 0 16px; padding: 8px 16px; border-radius: 12px; font-size: 0.98rem;
+  color: var(--text); background: rgba(255, 122, 24, .1); border: 1px solid rgba(255, 154, 60, .4);
+}
+.pricing-sec .launch-offer b { color: var(--primary-2); }
 .price-card { position: relative; transition: transform .35s var(--ease-out), border-color .35s, box-shadow .35s; }
 .price-card:hover { transform: translateY(-4px); border-color: var(--border-strong); box-shadow: 0 30px 60px -36px rgba(0, 0, 0, .9); }
 .pc-top { display: flex; align-items: center; gap: 12px; }
