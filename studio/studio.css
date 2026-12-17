@@ -1,0 +1,220 @@
+/* /studio — full-screen pixel-art office (no app shell: the page uses BlankLayout).
+   Layout: the office fills the window, scaled to fit; see-through glass boards float over the
+   empty corners (controls top-left, today's board top-centre, inspector top-right, activity bottom-right, small).
+   Everything is scoped under .studio. One committed look: a warm night studio in amber glass. */
+.studio{
+  --st-bg:#17100c; --st-panel:#211712; --st-panel-2:#2c1f17; --st-line:#3f2c21;
+  --st-fg:#f6e7d7; --st-muted:#b39883; --st-amber:#ff9a2e; --st-amber-soft:#ffc36b;
+  --st-paper:#fff4e6; --st-glass-line:rgba(255,200,140,.18); --st-ink:#2a160c; --st-ok:#86d993; --st-bad:#ff6b5b; --st-wait:#ffd36b; --st-cool:#9fc3d6;
+  --st-display:"Pixelify Sans","Courier New",monospace;
+  --st-body:"Fira Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --st-data:"Fira Code",ui-monospace,Consolas,monospace;
+  color-scheme:dark;
+  position:fixed; inset:0; z-index:1;
+  background:radial-gradient(120% 90% at 50% 50%,#3a2618 0%,#211712 55%,#120c09 100%);
+  color:var(--st-fg); font-family:var(--st-body); font-size:14px; line-height:1.45; overflow:hidden;
+}
+.studio *{box-sizing:border-box}
+.studio [hidden]{display:none!important}
+
+/* ---------- shared bits ---------- */
+.studio .st-seg{display:inline-flex;border:1px solid var(--st-glass-line);border-radius:7px;overflow:hidden}
+.studio .st-seg .st-btn{border:0;border-radius:0}
+.studio .st-btn{font:500 13px var(--st-body);color:var(--st-fg);background:rgba(44,31,23,.55);border:1px solid var(--st-glass-line);border-radius:7px;padding:6px 11px;cursor:pointer;line-height:1.2;text-decoration:none;display:inline-flex;align-items:center}
+.studio .st-btn:hover{background:rgba(70,48,34,.75)}
+.studio .st-btn[aria-pressed="true"]{background:var(--st-amber);color:var(--st-ink)}
+.studio .st-btn.primary{background:var(--st-amber);color:var(--st-ink);border-color:var(--st-amber)}
+.studio .st-btn.primary:hover{background:var(--st-amber-soft)}
+.studio .st-btn:focus-visible,.studio .st-staff button:focus-visible,.studio summary:focus-visible{outline:2px solid var(--st-amber-soft);outline-offset:2px}
+.studio h2{margin:0;font:700 14px var(--st-display);letter-spacing:.08em;text-transform:uppercase;color:var(--st-amber-soft)}
+
+/* ---------- the office: the whole window, scaled to fit ---------- */
+.studio{container-type:size}
+.studio .st-floor{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:12px}
+.studio .st-stage{position:relative;aspect-ratio:456/260;width:min(calc(100cqw - 24px),calc((100cqh - 24px) * 456 / 260));max-width:100%}
+.studio canvas.st-office{display:block;width:100%;height:100%;image-rendering:-moz-crisp-edges;image-rendering:crisp-edges;image-rendering:pixelated}
+.studio .st-ov{position:absolute;inset:0;pointer-events:none}
+.studio .st-lbl{position:absolute;transform:translate(-50%,3px);font:500 clamp(10px,.9cqw,15px) var(--st-display);letter-spacing:.08em;text-transform:uppercase;color:var(--st-amber-soft);background:rgba(23,16,12,.72);padding:1px 6px;border-radius:3px;white-space:nowrap}
+.studio .st-bub{position:absolute;transform:translate(-50%,-100%);font:600 clamp(11px,.85cqw,15px) var(--st-body);background:var(--st-paper);color:var(--st-ink);padding:2px 7px;border-radius:4px;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.4);max-width:260px;overflow:hidden;text-overflow:ellipsis}
+.studio .st-bub.alert{background:var(--st-bad);color:#fff}
+.studio .st-bub.warn{background:var(--st-wait)}
+.studio .st-bub.ok{background:var(--st-ok)}
+/* office chatter: a real speech bubble (wraps, with a tail) */
+.studio .st-bub.talk{white-space:normal;width:max-content;max-width:200px;text-align:center;line-height:1.25;padding:3px 8px;overflow:visible;margin-top:-4px}
+.studio .st-bub.talk::after{content:"";position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);border:4px solid transparent;border-bottom:0;border-top-color:var(--st-paper)}
+.studio .st-bub.talk.ok::after{border-top-color:var(--st-ok)}
+.studio .st-bub.talk.warn::after{border-top-color:var(--st-wait)}
+.studio .st-bub.talk.alert::after{border-top-color:var(--st-bad)}
+.studio .st-bub.quiet{background:transparent;color:var(--st-cool);box-shadow:none;font-family:var(--st-display);font-size:12px}
+
+/* ---------- glass boards floating over the office ---------- */
+.studio .st-glass{position:absolute;z-index:2;background:rgba(24,16,11,.34);border:1px solid var(--st-glass-line);border-radius:14px;
+  -webkit-backdrop-filter:blur(10px) saturate(1.15);backdrop-filter:blur(10px) saturate(1.15);box-shadow:0 10px 30px rgba(0,0,0,.28);
+  transition:opacity .3s ease}
+.studio.boards-hidden .st-board-ov{opacity:0;pointer-events:none}
+
+/* top row: controls left, today's board centred — one grid, so they never overlap; on narrower
+   screens it becomes a wrapping row that stops short of the inspector */
+.studio .st-toprow{position:absolute;z-index:2;top:max(14px,env(safe-area-inset-top,0px));left:max(14px,env(safe-area-inset-left,0px));
+  right:max(14px,env(safe-area-inset-right,0px));
+  display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:start;pointer-events:none}
+/* equal side columns keep the board strip centred on the screen; the right one is the inspector's space */
+.studio .st-toprow>.st-ctrl{justify-self:start}
+.studio .st-toprow>.st-top{justify-self:center}
+@media (max-width:1500px){
+  .studio .st-toprow{display:flex;flex-wrap:wrap;right:calc(max(14px,env(safe-area-inset-right,0px)) + min(320px,calc(100% - 28px)) + 14px)}
+}
+.studio .st-toprow>.st-glass{position:relative;top:auto;left:auto;transform:none;pointer-events:auto}
+/* controls (fade when the mouse rests, back on movement) */
+.studio .st-ctrl{padding:10px 12px;display:flex;flex-direction:column;gap:8px;max-width:520px}
+.studio .st-ctrl-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.studio .st-ctrl h1{margin:0 6px 0 0;font-family:var(--st-display);font-weight:700;font-size:20px;letter-spacing:.02em;color:var(--st-amber-soft);line-height:1.1;white-space:nowrap}
+.studio .st-note{color:var(--st-muted);font-size:12.5px}
+.studio .st-note:empty{display:none}
+.studio.st-idle .st-autohide{opacity:.12}
+.studio.st-idle .st-autohide:hover,.studio .st-autohide:focus-within{opacity:1}
+
+/* today's board strip */
+.studio .st-top{padding:8px 14px;display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;min-width:0}
+.studio .st-clock{font-family:var(--st-display);font-size:24px;color:var(--st-fg);font-variant-numeric:tabular-nums}
+.studio .st-stats{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+.studio .st-stat{background:rgba(23,16,12,.45);border:1px solid var(--st-glass-line);border-radius:7px;padding:3px 9px;min-width:62px}
+.studio .st-stat dt{font-size:10.5px;color:var(--st-muted);white-space:nowrap}
+.studio .st-stat dd{margin:0;font:700 18px var(--st-display);font-variant-numeric:tabular-nums;color:var(--st-fg);line-height:1.15}
+.studio .st-credits{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--st-muted);min-width:90px}
+.studio .st-credits b{color:var(--st-fg);font-weight:500;font-family:var(--st-data);font-size:11.5px}
+.studio .st-meter{height:6px;background:rgba(23,16,12,.6);border:1px solid var(--st-glass-line);border-radius:4px;overflow:hidden}
+.studio .st-meter i{display:block;height:100%;background:linear-gradient(90deg,#ff7a1a,var(--st-amber-soft));transition:width .25s}
+
+/* CAPTCHA alert: centre, under the board strip; shown even with the boards hidden */
+.studio .st-alert{position:absolute;top:92px;left:50%;transform:translateX(-50%);z-index:3;width:max-content;max-width:min(640px,calc(100% - 32px));
+  background:rgba(58,23,19,.88);border:1px solid var(--st-bad);border-radius:10px;padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.studio .st-alert p{margin:0;min-width:0}
+.studio .st-alert b{color:#ffb3a9}
+
+/* top right: inspector (+ staff), compact so it stays in the empty corner above the Film set */
+.studio .st-side{top:max(14px,env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));width:min(320px,calc(100% - 28px));max-height:calc(34% - 14px);overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:7px}
+.studio .st-insp{display:flex;flex-direction:column;gap:7px}
+.studio .st-side .st-avatar{width:56px;height:64px}
+.studio .st-side .st-insp-head{gap:10px}
+.studio .st-side .st-insp-head h3{font-size:17px}
+.studio .st-side .st-insp-head .role{font-size:12px}
+.studio .st-side .st-chip{margin-top:2px}
+.studio .st-side .st-kv{font-size:12px;gap:2px 10px}
+.studio .st-side .st-last{padding:5px 8px}
+.studio .st-side .st-last p{font-size:11.5px;max-height:4.2em}
+.studio .st-staffbox summary{cursor:pointer;font:700 13px var(--st-display);letter-spacing:.08em;text-transform:uppercase;color:var(--st-amber-soft)}
+.studio .st-staffbox[open] summary{margin-bottom:8px}
+
+/* top left: just the name, large (the controls live behind the bottom-left menu button) */
+.studio .st-brandbox{justify-self:start;display:flex;flex-direction:column;gap:4px;pointer-events:none;padding:4px 6px}
+.studio .st-brand-title{margin:0;font-family:var(--st-display);font-weight:700;font-size:clamp(28px,2.6cqw,46px);letter-spacing:.02em;
+  color:var(--st-amber-soft);line-height:1.05;white-space:nowrap;text-shadow:0 2px 0 rgba(0,0,0,.45),0 0 24px rgba(255,150,60,.25)}
+
+
+/* bottom left: one arrow button; it opens a column of round icon buttons above it (name on hover).
+   Open = the icons pop in bottom-up; close = they fold away top-down (staggered via --i, 0 = lowest). */
+.studio .st-menubtn{left:max(14px,env(safe-area-inset-left,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));width:46px;height:46px;border-radius:50%;
+  display:grid;place-items:center;color:var(--st-amber-soft);cursor:pointer;padding:0;font:inherit;z-index:3}
+.studio .st-menubtn svg{transition:transform .25s ease}
+.studio .st-menubtn:hover{background:rgba(70,48,34,.6);color:var(--st-fg)}
+.studio .st-menubtn:focus-visible{outline:2px solid var(--st-amber-soft);outline-offset:2px}
+.studio.menu-open .st-menubtn{opacity:1;background:rgba(70,48,34,.6)}
+.studio.menu-open .st-menubtn svg{transform:rotate(180deg)}
+.studio .st-menu{position:absolute;z-index:3;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(max(14px,env(safe-area-inset-bottom,0px)) + 56px);
+  display:flex;flex-direction:column;gap:10px;pointer-events:none}
+.studio .st-ibtn{position:relative;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;padding:0;cursor:pointer;
+  color:var(--st-amber-soft);font:700 13px var(--st-body);text-decoration:none;
+  opacity:0;transform:translateY(16px) scale(.7);pointer-events:none;
+  transition:opacity .2s ease,transform .22s ease,background .15s;transition-delay:calc((var(--n,8) - 1 - var(--i)) * 40ms)}
+.studio.menu-open .st-ibtn{opacity:1;transform:none;pointer-events:auto;transition-delay:calc(var(--i) * 40ms)}
+.studio .st-ibtn:hover{background:rgba(70,48,34,.65);color:var(--st-fg)}
+.studio .st-ibtn[aria-pressed="true"]{background:var(--st-amber);color:var(--st-ink);border-color:var(--st-amber)}
+.studio .st-ibtn:focus-visible{outline:2px solid var(--st-amber-soft);outline-offset:2px}
+/* the name, to the right of each icon on hover */
+.studio .st-ibtn::after{content:attr(data-label);position:absolute;left:56px;top:50%;transform:translateY(-50%);white-space:nowrap;
+  font:500 13px var(--st-body);color:var(--st-fg);background:rgba(20,13,10,.9);border:1px solid var(--st-glass-line);border-radius:6px;padding:4px 8px;
+  opacity:0;pointer-events:none;transition:opacity .15s}
+.studio .st-ibtn:hover::after,.studio .st-ibtn:focus-visible::after{opacity:1}
+/* the glass panels clip overflow (no scrollbars) — these round buttons must not, or the label is cut off */
+.studio .st-glass.st-ibtn,.studio .st-glass.st-menubtn{overflow:visible}   /* beats the later .st-glass overflow rule */
+.studio .st-menubtn::after{content:attr(data-label);position:absolute;left:56px;top:50%;transform:translateY(-50%);white-space:nowrap;
+  font:500 13px var(--st-body);color:var(--st-fg);background:rgba(20,13,10,.9);border:1px solid var(--st-glass-line);border-radius:6px;padding:4px 8px;
+  opacity:0;pointer-events:none;transition:opacity .15s}
+.studio .st-menubtn:hover::after,.studio .st-menubtn:focus-visible::after{opacity:1}
+
+/* bottom right: activity, kept small so it sits in the empty corner below the Annex desks */
+.studio .st-logbox{right:max(14px,env(safe-area-inset-right,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));width:min(300px,calc(100% - 28px));max-height:calc(30% - 20px);padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.studio .st-logbox .st-log{max-height:none;flex:1;min-height:0}
+/* No visible scrollbars on the glass boards: long names wrap, and the panels still scroll with the wheel. */
+.studio .st-glass,.studio .st-log,.studio .st-last p{scrollbar-width:none;overflow-x:hidden}
+.studio .st-glass::-webkit-scrollbar,.studio .st-log::-webkit-scrollbar,.studio .st-last p::-webkit-scrollbar{display:none}
+.studio .st-log li>span{min-width:0;overflow-wrap:anywhere}
+.studio .st-logbox .st-log{overflow-y:auto}
+
+.studio .st-insp-head{display:flex;gap:12px;align-items:center}
+.studio .st-avatar{width:56px;height:64px;image-rendering:pixelated;background:rgba(23,16,12,.5);border:1px solid var(--st-line);border-radius:8px;flex:none}
+.studio .st-insp-head h3{margin:0;font:700 20px var(--st-display);color:var(--st-fg)}
+.studio .st-insp-head .role{margin:0;color:var(--st-muted);font-size:13px}
+.studio .st-chip{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.04em;padding:2px 8px;border-radius:999px;background:var(--st-panel-2);color:var(--st-muted);border:1px solid var(--st-line);margin-top:4px}
+.studio .s-working{color:var(--st-ink);background:var(--st-amber);border-color:var(--st-amber)}
+.studio .s-blocked,.studio .s-error{color:#fff;background:var(--st-bad);border-color:var(--st-bad)}
+.studio .s-nocredit{color:var(--st-ink);background:var(--st-wait);border-color:var(--st-wait)}
+.studio .s-break{color:var(--st-cool)}
+.studio .s-watch{color:var(--st-ok)}
+.studio .s-waiting{color:var(--st-wait)}
+.studio .st-kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:0;font-size:13px}
+.studio .st-kv dt{color:var(--st-muted)}
+.studio .st-kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.studio .st-kv dd.st-step{color:var(--st-amber-soft);font-weight:500}
+.studio .st-pbar{height:6px;background:var(--st-bg);border-radius:3px;overflow:hidden;border:1px solid var(--st-line);position:relative}
+.studio .st-pbar i{display:block;height:100%;width:0;background:var(--st-amber)}
+.studio .st-pbar.busy i{width:30%;position:absolute;left:0;animation:st-sweep 1.4s ease-in-out infinite}
+@keyframes st-sweep{0%{left:-30%}100%{left:100%}}
+.studio .st-last{background:rgba(23,16,12,.45);border:1px dashed var(--st-line);border-radius:8px;padding:8px 10px}
+.studio .st-last span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--st-muted)}
+.studio .st-last p{margin:2px 0 0;font-family:var(--st-data);font-size:12px;overflow-wrap:anywhere;max-height:9.5em;overflow:auto}
+.studio .st-staff{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.studio .st-staff button{display:flex;align-items:center;gap:8px;text-align:left;background:rgba(23,16,12,.45);border:1px solid var(--st-line);border-radius:7px;padding:6px 8px;color:var(--st-fg);cursor:pointer;font:500 13px var(--st-body);min-width:0}
+.studio .st-staff button:hover{border-color:#5a4030}
+.studio .st-staff button[aria-current="true"]{border-color:var(--st-amber);background:#2e1f15}
+.studio .st-dot{width:8px;height:8px;border-radius:2px;flex:none;background:var(--st-muted)}
+.studio .st-nm{display:flex;flex-direction:column;min-width:0}
+.studio .st-nm small{color:var(--st-muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.studio .d-working{background:var(--st-amber)}
+.studio .d-blocked,.studio .d-error{background:var(--st-bad)}
+.studio .d-nocredit{background:var(--st-wait)}
+.studio .d-break{background:var(--st-cool)}
+.studio .d-off{background:#4a3a30}
+.studio .d-watch{background:var(--st-ok)}
+.studio .d-waiting{background:var(--st-wait)}
+.studio .st-log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px;max-height:320px;overflow:auto;font-size:12.5px}
+.studio .st-log li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px}
+.studio .st-log time{font-family:var(--st-data);font-size:11.5px;color:var(--st-muted);font-variant-numeric:tabular-nums;padding-top:1px}
+.studio .st-log .k-bad{color:#ffb3a9}
+.studio .st-log .k-ok{color:#bfeac6}
+.studio .st-log .k-warn{color:var(--st-wait)}
+.studio .st-empty{color:var(--st-muted);font-size:13px}
+
+/* ---------- modern look (default; the menu's Px/HD button switches) ----------
+   Same office, same amber night palette — the canvas is drawn smooth at high resolution, so the
+   pixel display font and the pixel-snapped canvas give way to clean type and soft rounded overlays. */
+.studio.st-modern{--st-display:"Fira Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+.studio.st-modern canvas.st-office,.studio.st-modern .st-avatar{image-rendering:auto}
+.studio.st-modern .st-brand-title{font-weight:800;letter-spacing:-.01em;text-shadow:0 2px 14px rgba(0,0,0,.45),0 0 30px rgba(255,150,60,.3)}
+.studio.st-modern .st-lbl{font-weight:600;font-size:clamp(9.5px,.78cqw,13px);letter-spacing:.07em;padding:2px 10px;border-radius:999px;
+  background:rgba(23,16,12,.6);border:1px solid rgba(255,200,140,.2);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);box-shadow:0 2px 10px rgba(0,0,0,.3)}
+.studio.st-modern .st-bub{border-radius:10px;padding:3px 10px;box-shadow:0 6px 18px rgba(0,0,0,.35),0 0 0 1px rgba(255,255,255,.12) inset}
+.studio.st-modern .st-bub.talk{border-radius:13px;padding:4px 10px}
+.studio.st-modern .st-bub.talk::after{bottom:-5px;border-width:5px;border-bottom:0}
+.studio.st-modern .st-bub.quiet{box-shadow:none}
+.studio.st-modern .st-stat,.studio.st-modern .st-staff button{border-radius:10px}
+.studio.st-modern .st-stat dd{font-weight:800}
+.studio.st-modern .st-insp-head h3{font-weight:800}
+.studio.st-modern .st-avatar{border-radius:12px;background:radial-gradient(120% 100% at 50% 0%,rgba(255,170,90,.18),rgba(23,16,12,.5))}
+.studio.st-modern .st-dot{border-radius:50%}
+.studio.st-modern .st-glass{border-radius:16px}
+
+@media (max-width:1100px){.studio .st-alert{top:auto;bottom:120px}}
+@media (max-width:700px){.studio .st-lbl{display:none}.studio .st-side,.studio .st-logbox{display:none}}
+@media (prefers-reduced-motion:reduce){.studio .st-meter i,.studio .st-glass,.studio .st-ibtn{transition:none}.studio .st-pbar.busy i{animation:none;width:100%;opacity:.6}}

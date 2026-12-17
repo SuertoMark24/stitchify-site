@@ -671,6 +671,141 @@ footer .disclaimer { max-width: 720px; line-height: 1.65; }
 .pin-steps b { color: var(--text); font-weight: 600; }
 
 /* ---- Responsive ---- */
+/* ---- Eyebrow pill (Studio, pricing) ---- */
+.eyebrow-pill {
+  display: inline-flex; align-items: center; gap: 8px; margin-bottom: 18px;
+  padding: 7px 14px 7px 11px; border-radius: 999px; font-size: 0.84rem; font-weight: 600; letter-spacing: .01em;
+  color: var(--primary-2); background: rgba(255, 122, 24, .09); border: 1px solid rgba(255, 154, 60, .32);
+}
+.eyebrow-pill .i { width: 16px; height: 16px; stroke-width: 2.2; }
+.eyebrow-warn { color: #ffd59a; background: rgba(255, 196, 92, .08); border-color: rgba(255, 196, 92, .3); transition: border-color .2s, background .2s; }
+.eyebrow-warn:hover { border-color: rgba(255, 196, 92, .6); background: rgba(255, 196, 92, .13); }
+
+/* ---- Stitchify Studio (the app's real office module, simulated feed) ---- */
+.studio-sec { position: relative; overflow: hidden; }
+.studio-sec::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(900px 520px at 78% 8%, rgba(255, 122, 24, .14), transparent 62%),
+              radial-gradient(700px 460px at 8% 92%, rgba(45, 212, 191, .07), transparent 60%);
+}
+.studio-head { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 20px 56px; align-items: end; margin-bottom: 36px; }
+.studio-head h2 { font-size: clamp(1.9rem, 3.6vw, 2.9rem); line-height: 1.06; letter-spacing: -0.03em; margin: 0; }
+.studio-head h2 em { font-style: normal; background: linear-gradient(135deg, #ffc36b, var(--primary)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.studio-head p { color: var(--muted); margin: 0; font-size: 1.02rem; }
+
+.studio-frame {
+  position: relative; border-radius: 22px; padding: 1px; isolation: isolate;
+  background: linear-gradient(140deg, rgba(255, 170, 90, .55), rgba(255, 255, 255, .08) 38%, rgba(45, 212, 191, .35));
+  box-shadow: 0 50px 110px -40px rgba(255, 122, 24, .45), 0 30px 60px -30px rgba(0, 0, 0, .9);
+}
+.studio-frame::after {   /* soft glow that breathes behind the window */
+  content: ""; position: absolute; inset: 8% 6% -6%; z-index: -1; border-radius: 40px; filter: blur(60px);
+  background: radial-gradient(closest-side, rgba(255, 122, 24, .35), transparent); animation: studioGlow 6s ease-in-out infinite;
+}
+@keyframes studioGlow { 50% { opacity: .55; transform: scale(.96); } }
+.studio-chrome {
+  display: flex; align-items: center; gap: 7px; height: 40px; padding: 0 16px; border-radius: 21px 21px 0 0;
+  background: rgba(28, 20, 15, .96); border-bottom: 1px solid rgba(255, 255, 255, .06); font-size: 0.82rem; color: var(--faint);
+}
+.studio-chrome i { width: 11px; height: 11px; border-radius: 50%; background: #3a2c22; }
+.studio-chrome i:nth-child(1) { background: #ff6b5b; } .studio-chrome i:nth-child(2) { background: #ffc36b; } .studio-chrome i:nth-child(3) { background: #86d993; }
+.studio-chrome span { margin-left: 10px; font-family: var(--mono); letter-spacing: .02em; }
+.studio-live {
+  margin-left: auto; display: inline-flex; align-items: center; gap: 7px; font-weight: 600; font-size: 0.74rem;
+  text-transform: uppercase; letter-spacing: .1em; color: #ffc36b;
+}
+.studio-live::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 0 0 rgba(255, 122, 24, .6); animation: studioPing 1.8s infinite; }
+@keyframes studioPing { 70% { box-shadow: 0 0 0 9px rgba(255, 122, 24, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 122, 24, 0); } }
+
+/* The module's own CSS makes .studio a fixed full-window layer (it is a full-screen page in the
+   app); on the site it lives inside the frame instead. */
+.studio-frame .studio { position: relative; inset: auto; z-index: 0; width: 100%; aspect-ratio: 16 / 9; border-radius: 0 0 21px 21px; font-size: 13px; }
+.studio-frame .studio:fullscreen { aspect-ratio: auto; border-radius: 0; }
+.studio-frame .studio [data-act="look"], .studio-frame .studio [data-act="alarm"], .studio-frame .studio [data-act="mode"],
+.studio-frame .studio [data-grp="play"], .studio-frame .studio a[href="/"] { display: none !important; }
+.studio-poster { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; color: var(--muted); font-size: 0.95rem; }
+.studio-poster img { width: 56px; height: 56px; animation: studioGlow 2.4s ease-in-out infinite; }
+.studio-cap { margin: 18px auto 0; max-width: 760px; text-align: center; color: var(--faint); font-size: 0.88rem; }
+.studio-cap strong { color: var(--muted); }
+.studio-points { list-style: none; padding: 0; margin: 40px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.studio-points li {
+  display: flex; gap: 14px; padding: 20px 22px; border-radius: var(--radius); border: 1px solid var(--border);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, .01));
+}
+.studio-points .i { flex: none; width: 22px; height: 22px; color: var(--primary-2); stroke-width: 2; margin-top: 2px; }
+.studio-points b { display: block; font-weight: 600; margin-bottom: 4px; }
+.studio-points span { color: var(--muted); font-size: 0.92rem; }
+
+/* ---- Pricing (2026-12 redesign) ---- */
+.pricing-sec { position: relative; }
+.pricing-sec .section-head strong { color: var(--text); font-weight: 600; }
+.price-card { position: relative; transition: transform .35s var(--ease-out), border-color .35s, box-shadow .35s; }
+.price-card:hover { transform: translateY(-4px); border-color: var(--border-strong); box-shadow: 0 30px 60px -36px rgba(0, 0, 0, .9); }
+.pc-top { display: flex; align-items: center; gap: 12px; }
+.pc-ic { width: 40px; height: 40px; padding: 9px; border-radius: 12px; color: var(--primary-2); stroke-width: 2; background: rgba(255, 122, 24, .1); border: 1px solid rgba(255, 154, 60, .25); }
+.price-card .tier { font-size: 1.35rem; color: var(--text); letter-spacing: -0.01em; }
+.pc-who { color: var(--muted); font-size: 0.95rem; margin: 14px 0 18px; min-height: 3em; }
+.pc-meta { display: flex; flex-wrap: wrap; gap: 8px; }
+.pc-meta span { padding: 6px 12px; border-radius: 999px; font-size: 0.84rem; color: var(--muted); background: rgba(255, 255, 255, .05); border: 1px solid var(--border); }
+.pc-meta b { font-family: var(--mono); color: var(--text); margin-right: 3px; }
+.price-card .price-list { margin-top: 18px; }
+.price-card.is-featured {
+  border-color: transparent; transform: translateY(-10px);
+  background:
+    linear-gradient(180deg, rgba(48, 30, 18, .92), rgba(28, 20, 15, .92)) padding-box,
+    linear-gradient(150deg, #ffc36b, var(--primary) 40%, rgba(45, 212, 191, .7)) border-box;
+  box-shadow: 0 40px 90px -40px rgba(255, 122, 24, .55);
+}
+.price-card.is-featured:hover { transform: translateY(-14px); }
+.price-card.is-featured .pc-ic { color: var(--on-primary); background: linear-gradient(135deg, var(--primary-2), var(--primary)); border-color: transparent; }
+.price-card.is-featured .price-list li { color: rgba(255, 255, 255, .78); }
+.pc-badge {
+  position: absolute; top: -13px; left: 50%; transform: translateX(-50%); white-space: nowrap;
+  padding: 5px 14px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--on-primary); background: linear-gradient(135deg, #ffc36b, var(--primary)); box-shadow: 0 8px 20px -8px rgba(255, 122, 24, .8);
+}
+.addon-grid-head { margin: 64px 0 22px; text-align: center; }
+.addon-grid-head h3 { font-size: 1.45rem; letter-spacing: -0.015em; margin: 0 0 8px; }
+.addon-grid-head p { color: var(--muted); margin: 0; }
+.addon-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.addon-grid li {
+  display: grid; grid-template-columns: 34px 1fr; column-gap: 12px; align-items: start; padding: 16px 18px;
+  border-radius: 14px; border: 1px solid var(--border); background: rgba(255, 255, 255, .025); transition: border-color .25s, background .25s;
+}
+.addon-grid li:hover { border-color: var(--border-hover); background: rgba(255, 122, 24, .05); }
+.addon-grid .i { grid-row: span 2; width: 34px; height: 34px; padding: 7px; border-radius: 10px; color: var(--primary-2); stroke-width: 2; background: rgba(255, 122, 24, .08); }
+.addon-grid b { font-weight: 600; font-size: 0.97rem; }
+.addon-grid span { color: var(--faint); font-size: 0.85rem; line-height: 1.45; margin-top: 3px; }
+.pricing-foot { margin-top: 40px; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.pricing-foot .price-note { flex-basis: 100%; max-width: 640px; margin: 6px auto 0; }
+.compare-details { margin-top: 36px; }
+.compare-details summary {
+  list-style: none; cursor: pointer; width: max-content; margin: 0 auto; padding: 10px 18px; border-radius: 999px;
+  color: var(--muted); border: 1px solid var(--border-strong); font-size: 0.92rem; transition: color .2s, border-color .2s;
+}
+.compare-details summary::-webkit-details-marker { display: none; }
+.compare-details summary::after { content: " ▾"; }
+.compare-details[open] summary::after { content: " ▴"; }
+.compare-details summary:hover { color: var(--text); border-color: var(--border-hover); }
+.compare-details .compare-wrap { margin-top: 20px; }
+
+@media (max-width: 1080px) {
+  .addon-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .studio-frame .studio .st-logbox { display: none; }
+}
+@media (max-width: 960px) {
+  .studio-head { grid-template-columns: 1fr; }
+  .studio-points { grid-template-columns: 1fr; }
+  .price-card.is-featured { transform: none; margin-top: 10px; }
+  .price-card.is-featured:hover { transform: translateY(-4px); }
+  .studio-frame .studio .st-side, .studio-frame .studio .st-board-ov { display: none; }
+}
+@media (max-width: 640px) {
+  .addon-grid { grid-template-columns: 1fr; }
+  .studio-frame .studio { aspect-ratio: 4 / 3; }
+  .pricing-foot .btn { width: 100%; }
+}
+
 @media (max-width: 1080px) {
   .track { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 28px; }
   .track li:nth-child(3)::after { display: none; }
