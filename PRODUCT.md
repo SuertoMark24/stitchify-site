@@ -40,7 +40,7 @@ Lead with **hands-off posting**. Stitchify Pro queues content and posts it direc
   - Basic: 2 accounts. Auto-posting, CAPTCHA monitor, rewards dashboard, account management.
   - Standard: 2 accounts. Adds video stitcher, AI voiceover, prompt library.
   - Premium: 2 accounts. Adds Product Import from TikTok Shop, Affiliates / Batch Stitch, AI Automation and One-click.
-- **Add-ons:** Scene Maker, Pin Maker, Agent tools (MCP), Agent Clipper, Shopee Clerk, Downloader, extra accounts and PCs.
+- **Add-ons:** Scene Maker, Pin Maker, Agent tools (MCP), Agent Clipper, Shopee Clerk, Discord product import (Premium only: the app is bound to the customer's Discord, imports products posted in each account's channel and replies there), Downloader, extra accounts and PCs.
 - **Studio section (`#studio`):** the app's real Studio module copied into `studio/` (studio.js, lines.js, studio.css, voice/) and fed SIMULATED events by `js/studio-demo.js`; it's labelled as a demo. Studio is a Premium feature. Re-copy those files when the app's Studio changes, and in the copied studio.css rename every `.studio` selector to `.st-app` (the Scene Maker illustration already uses `.studio`; the two collided on 2026-12-17).
 - **Start-up pricing (2026-12-17):** prices are low on purpose and will go up with demand and new features; About & Risks says so ("Prices will go up").
 - **Licensing:** a **monthly or yearly subscription** (yearly = 2 months free), activated online and locked to one PC. The "one-time license" wording on About & Risks is outdated and needs correcting.
