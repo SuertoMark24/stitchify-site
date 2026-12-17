@@ -719,10 +719,10 @@ footer .disclaimer { max-width: 720px; line-height: 1.65; }
 
 /* The module's own CSS makes .studio a fixed full-window layer (it is a full-screen page in the
    app); on the site it lives inside the frame instead. */
-.studio-frame .studio { position: relative; inset: auto; z-index: 0; width: 100%; aspect-ratio: 16 / 9; border-radius: 0 0 21px 21px; font-size: 13px; }
-.studio-frame .studio:fullscreen { aspect-ratio: auto; border-radius: 0; }
-.studio-frame .studio [data-act="look"], .studio-frame .studio [data-act="alarm"], .studio-frame .studio [data-act="mode"],
-.studio-frame .studio [data-grp="play"], .studio-frame .studio a[href="/"] { display: none !important; }
+.studio-frame .st-app { position: relative; inset: auto; z-index: 0; width: 100%; aspect-ratio: 16 / 9; border-radius: 0 0 21px 21px; font-size: 13px; }
+.studio-frame .st-app:fullscreen { aspect-ratio: auto; border-radius: 0; }
+.studio-frame .st-app [data-act="look"], .studio-frame .st-app [data-act="alarm"], .studio-frame .st-app [data-act="mode"],
+.studio-frame .st-app [data-grp="play"], .studio-frame .st-app a[href="/"] { display: none !important; }
 .studio-poster { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; color: var(--muted); font-size: 0.95rem; }
 .studio-poster img { width: 56px; height: 56px; animation: studioGlow 2.4s ease-in-out infinite; }
 .studio-cap { margin: 18px auto 0; max-width: 760px; text-align: center; color: var(--faint); font-size: 0.88rem; }
@@ -791,18 +791,18 @@ footer .disclaimer { max-width: 720px; line-height: 1.65; }
 
 @media (max-width: 1080px) {
   .addon-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .studio-frame .studio .st-logbox { display: none; }
+  .studio-frame .st-app .st-logbox { display: none; }
 }
 @media (max-width: 960px) {
   .studio-head { grid-template-columns: 1fr; }
   .studio-points { grid-template-columns: 1fr; }
   .price-card.is-featured { transform: none; margin-top: 10px; }
   .price-card.is-featured:hover { transform: translateY(-4px); }
-  .studio-frame .studio .st-side, .studio-frame .studio .st-board-ov { display: none; }
+  .studio-frame .st-app .st-side, .studio-frame .st-app .st-board-ov { display: none; }
 }
 @media (max-width: 640px) {
   .addon-grid { grid-template-columns: 1fr; }
-  .studio-frame .studio { aspect-ratio: 4 / 3; }
+  .studio-frame .st-app { aspect-ratio: 4 / 3; }
   .pricing-foot .btn { width: 100%; }
 }
 
